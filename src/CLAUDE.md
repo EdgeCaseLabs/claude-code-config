@@ -20,7 +20,6 @@ This file contains global user preferences that apply to all Claude Code session
 
 ## Development Workflow
 
-- Always use the TodoWrite tool for complex multi-step tasks
 - Search thoroughly before implementing changes
 - Test changes when possible
 - Run linting and type checking when available

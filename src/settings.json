@@ -1,4 +1,9 @@
 {
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
   "env": {
     "MCP_TOOL_TIMEOUT": "300000",
     "MCP_TIMEOUT": "30000"
