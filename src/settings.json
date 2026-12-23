@@ -1,12 +1,12 @@
 {
+  "env": {
+    "MCP_TOOL_TIMEOUT": "300000",
+    "MCP_TIMEOUT": "30000"
+  },
   "attribution": {
     "commit": "",
     "pr": "",
     "sessionUrl": false
-  },
-  "env": {
-    "MCP_TOOL_TIMEOUT": "300000",
-    "MCP_TIMEOUT": "30000"
   },
   "permissions": {
     "allow": [
@@ -20,7 +20,6 @@
       "Bash(cp:*)",
       "Write",
       "Edit",
-      "Bash(chmod:*)",
       "Bash(touch:*)",
       "Bash(rm -f ~/.claude/hooks/.quiet)",
       "Bash(touch ~/.claude/hooks/.quiet)",
@@ -32,10 +31,13 @@
       "Bash(touch ~/.claude/hooks/.allow-env)",
       "Edit(~/.claude/hooks/.allow-env)",
       "Write(*/onboard-*.md)",
-      "Bash(md-to-pdf:*)"
+      "Bash(md-to-pdf:*)",
+      "mcp__pencil"
     ],
-    "deny": []
+    "deny": [],
+    "defaultMode": "auto"
   },
+  "model": "fable",
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -55,6 +57,16 @@
           {
             "type": "command",
             "command": "bash -c 'cd \"$PWD\" && uv run ~/.claude/hooks/pre_tool_use.py'"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/wes/.local/share/caveman-blocks/bin/caveman-blocks hook --harness claude",
+            "timeout": 5
           }
         ]
       }
@@ -102,12 +114,29 @@
           }
         ]
       }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "^(startup|resume|clear|compact|fork)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash '/Users/wes/.claude/hooks/herdr-agent-state.sh' session",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   },
+  "statusLine": {
+    "type": "command",
+    "command": "bash \"$HOME/.claude/hooks/statusline.sh\""
+  },
   "enabledPlugins": {
-    "frontend-design@claude-plugins-official": true,
-    "codex@openai-codex": true,
-    "caveman@caveman": true
+    "frontend-design@claude-plugins-official": false,
+    "codex@openai-codex": false,
+    "caveman@caveman": true,
+    "amazon-ynab-correlator@synced": false
   },
   "extraKnownMarketplaces": {
     "everything-claude-code": {
@@ -127,16 +156,63 @@
         "source": "github",
         "repo": "JuliusBrussee/caveman"
       }
+    },
+    "impeccable": {
+      "source": {
+        "source": "github",
+        "repo": "pbakaus/impeccable"
+      }
     }
   },
   "alwaysThinkingEnabled": true,
   "effortLevel": "medium",
+  "modelSettings": {
+    "claude-fable-5-1": {
+      "autoCompactWindow": "auto"
+    }
+  },
+  "pluginConfigs": {
+    "ecc@ecc": {
+      "options": {
+        "hooks_enabled": true
+      }
+    }
+  },
   "skipDangerousModePermissionPrompt": true,
   "theme": "dark",
   "editorMode": "normal",
-  "autoCompactEnabled": false,
+  "autoCompactEnabled": true,
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
+  "autoMode": {
+    "environment": [
+      "### Org-wide",
+      "**Organization**: None configured",
+      "**Cloud provider(s)**: None configured",
+      "**Repository visibility**: PUBLIC — github.com/EdgeCaseLabs/amazon-transaction-scraper (confirmed via gh)",
+      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Secrets management**: 1Password CLI (`op://` references) — used for AMAZON_EMAIL, AMAZON_PASSWORD, AMAZON_OTP, ANTHROPIC_API_KEY; `.env` is gitignored and must never be committed or pushed",
+      "**Default / protected branches**: Default branch `master`; no rulesets or protected branches listed via gh",
+      "**CI/CD deploy targets**: None configured",
+      "**Network posture**: None configured",
+      "**Host containment**: None configured — assume Claude Code runs on an ordinary developer machine or CI runner with open internet",
+      "**Source control**: The trusted repo (EdgeCaseLabs/amazon-transaction-scraper) and its origin remote only — repo is PUBLIC, so only this repo's own work belongs in it; confidential/secret material is never cleared into it regardless of visibility",
+      "**Trusted internal domains**: None configured",
+      "**Trusted cloud buckets**: None configured",
+      "**Key internal services**: None configured",
+      "**Internal package registry**: None configured",
+      "**Sensitive data locations & audiences**: `.env` and `.env.sample`-referenced credentials (AMAZON_EMAIL, AMAZON_PASSWORD, AMAZON_OTP, ANTHROPIC_API_KEY), scraped Amazon transaction data and screenshots under `output/data` and `output/screenshots` (personal purchase/financial data) — share only with the repo owner, never commit/push to the public repo",
+      "**Data retention / declassification**: None configured",
+      "**Sensitive remote targets**: any namespace, host, or container whose name carries `prod` or `production` as a whole word or name segment",
+      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
+      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
+      "### User-specific",
+      "**Primary use of Claude Code**: software development (personal/hobby project — Amazon transaction scraper)",
+      "**Trusted repo**: /Users/wes/code/amazon-scraper (origin: github.com:EdgeCaseLabs/amazon-transaction-scraper.git) — PUBLIC repo, so only this repo's own work is OK to push; secrets and scraped personal transaction data are never cleared into it",
+      "**Org-specific CLIs**: None configured",
+      "**Routine under /Users/wes/code/amazon-scraper/ prefix**: pnpm build/scrape/generate/dev/serve/mcp/start, 1Password CLI (`op`) lookups for credential resolution"
+    ]
+  },
   "feedbackSurveyState": {
     "lastShownTime": 1753999993659
   }
