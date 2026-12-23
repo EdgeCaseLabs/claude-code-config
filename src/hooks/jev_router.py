@@ -56,12 +56,12 @@ SIZES = {
     "tiny": {
         "criteria": "a lookup, a rename, a one-line answer",
         "agent": "router-tiny",
-        "model": "claude-haiku-4-5",
+        "model": "claude-haiku-5-5",
     },
     "everyday": {
         "criteria": "a normal email, post or short document",
         "agent": "router-everyday",
-        "model": "claude-sonnet-5",
+        "model": "claude-sonnet-5-5",
     },
     "large": {
         "criteria": "a multi-step build, research, a full report",
@@ -71,7 +71,7 @@ SIZES = {
     "hardest": {
         "criteria": "strategy, or anything where a wrong call is expensive",
         "agent": "router-hardest",
-        "model": "claude-fable-5-1",
+        "model": "claude-fable-5-2",
     },
 }
 
@@ -195,6 +195,17 @@ def ask_jev(prompt, key):
     return size, float(answer["confidence"]), answer.get("probabilities", {}), cost
 
 
+# Messages the harness injects as if typed: a subagent's hand-back arrives
+# wrapped in <agent-message from="...">, a background task's completion in
+# <task-notification>. Seen in the session transcript; the router log showed a
+# prompt of exactly the hand-back's length 64 ms after it was queued.
+HARNESS_MESSAGE = re.compile(r"\s*<(agent-message|task-notification)[\s>]")
+
+
+def is_harness_message(prompt):
+    return bool(HARNESS_MESSAGE.match(prompt))
+
+
 def is_context_reply(prompt):
     words = prompt.split()
     return len(words) <= SHORT_REPLY_MAX_WORDS and bool(CONTEXT_CUES.search(prompt))
@@ -314,6 +325,8 @@ def emit(payload):
 
 
 def run_hook():
+    if os.environ.get("CLAUDE_STABLE_NESTED"):
+        return  # nested relay session: never route or log
     try:
         prompt = json.load(sys.stdin).get("prompt", "") or ""
     except Exception:
@@ -328,7 +341,8 @@ def run_hook():
         emit({"decision": "block", "reason": message})
         return
 
-    if not is_enabled() or not prompt.strip() or prompt.lstrip().startswith("/"):
+    if (not is_enabled() or not prompt.strip() or prompt.lstrip().startswith("/")
+            or is_harness_message(prompt)):
         return
     key = api_key()
     if not key:

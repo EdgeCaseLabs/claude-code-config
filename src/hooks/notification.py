@@ -24,6 +24,9 @@ except ImportError:
 
 
 def main():
+    # Nested sessions started by the stable relay set this; stay silent.
+    if os.environ.get("CLAUDE_STABLE_NESTED"):
+        sys.exit(0)
     logger = setup_hook_logger('notification')
     
     try:
@@ -37,7 +40,6 @@ def main():
         input_data = json.loads(sys.stdin.read())
         
         # Ensure log directory exists
-        import os
         log_dir = os.path.expanduser('~/.claude/hooks/logs')
         os.makedirs(log_dir, exist_ok=True)
         log_file = os.path.join(log_dir, 'notification.json')
