@@ -25,6 +25,9 @@ except ImportError:
 
 
 def main():
+    # Nested sessions started by the stable relay set this; stay silent.
+    if os.environ.get("CLAUDE_STABLE_NESTED"):
+        sys.exit(0)
     logger = setup_hook_logger('stop')
     
     try:
