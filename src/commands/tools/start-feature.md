@@ -18,8 +18,13 @@ Two trackers are supported. Pick one from the ticket key prefix:
 
 | Prefix | Tracker | Summary source |
 |---|---|---|
-| `BOARD-<n>` | **Mira** | `mcp__plugin_mira_mira__mira_get_card` |
+| a prefix listed in `MIRA_TICKET_PREFIXES` (e.g. `BOARD-<n>`) | **Mira** | `mcp__plugin_mira_mira__mira_get_card` |
 | anything else (e.g. `PROJ-<n>`) | **Jira** | `acli jira workitem view` |
+
+`MIRA_TICKET_PREFIXES` is an environment variable holding this host's Mira board prefixes,
+comma-separated (for example `BOARD`). Read it with `printenv MIRA_TICKET_PREFIXES`. If it is unset
+or empty, Mira is not configured on this host and every ticket is treated as Jira. Set it in the
+host's shell profile, not in this repo.
 
 Everything after Step 2 is tracker-agnostic — the branch name, worktree, and herdr setup use the
 ticket key and summary the same way regardless of source.
@@ -58,8 +63,8 @@ user the card does not exist on the board — do NOT fall back to `acli`.
 git -C /Users/you/code/myproject/main fetch --prune origin 2>/dev/null; git -C /Users/you/code/myproject/main branch -a | grep -i "PROJ-448"
 ```
 
-Grep for the full ticket key. Note `PROJ-` is a prefix of nothing else, but `BOARD-273` must be
-grepped as `BOARD-273` — grepping `PROJ` alone would match every Jira branch on the repo.
+Grep for the full ticket key, never a bare prefix: when one tracker's prefix starts with the
+other's, a bare prefix matches branches from both trackers.
 
 ## Step 3: Determine Branch Name
 
