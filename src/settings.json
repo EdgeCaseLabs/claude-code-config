@@ -1,12 +1,12 @@
 {
+  "env": {
+    "MCP_TOOL_TIMEOUT": "300000",
+    "MCP_TIMEOUT": "30000"
+  },
   "attribution": {
     "commit": "",
     "pr": "",
     "sessionUrl": false
-  },
-  "env": {
-    "MCP_TOOL_TIMEOUT": "300000",
-    "MCP_TIMEOUT": "30000"
   },
   "permissions": {
     "allow": [
@@ -20,7 +20,6 @@
       "Bash(cp:*)",
       "Write",
       "Edit",
-      "Bash(chmod:*)",
       "Bash(touch:*)",
       "Bash(rm -f ~/.claude/hooks/.quiet)",
       "Bash(touch ~/.claude/hooks/.quiet)",
@@ -32,10 +31,13 @@
       "Bash(touch ~/.claude/hooks/.allow-env)",
       "Edit(~/.claude/hooks/.allow-env)",
       "Write(*/onboard-*.md)",
-      "Bash(md-to-pdf:*)"
+      "Bash(md-to-pdf:*)",
+      "mcp__pencil"
     ],
-    "deny": []
+    "deny": [],
+    "defaultMode": "auto"
   },
+  "model": "fable",
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -55,6 +57,16 @@
           {
             "type": "command",
             "command": "bash -c 'cd \"$PWD\" && uv run ~/.claude/hooks/pre_tool_use.py'"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.local/share/caveman-blocks/bin/caveman-blocks hook --harness claude",
+            "timeout": 5
           }
         ]
       }
@@ -102,12 +114,29 @@
           }
         ]
       }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "^(startup|resume|clear|compact|fork)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/herdr-agent-state.sh\" session",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   },
+  "statusLine": {
+    "type": "command",
+    "command": "bash \"$HOME/.claude/hooks/statusline.sh\""
+  },
   "enabledPlugins": {
-    "frontend-design@claude-plugins-official": true,
-    "codex@openai-codex": true,
-    "caveman@caveman": true
+    "frontend-design@claude-plugins-official": false,
+    "codex@openai-codex": false,
+    "caveman@caveman": true,
+    "amazon-ynab-correlator@synced": false
   },
   "extraKnownMarketplaces": {
     "everything-claude-code": {
@@ -127,14 +156,32 @@
         "source": "github",
         "repo": "JuliusBrussee/caveman"
       }
+    },
+    "impeccable": {
+      "source": {
+        "source": "github",
+        "repo": "pbakaus/impeccable"
+      }
     }
   },
   "alwaysThinkingEnabled": true,
   "effortLevel": "medium",
+  "modelSettings": {
+    "claude-fable-5-1": {
+      "autoCompactWindow": "auto"
+    }
+  },
+  "pluginConfigs": {
+    "ecc@ecc": {
+      "options": {
+        "hooks_enabled": true
+      }
+    }
+  },
   "skipDangerousModePermissionPrompt": true,
   "theme": "dark",
   "editorMode": "normal",
-  "autoCompactEnabled": false,
+  "autoCompactEnabled": true,
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
   "feedbackSurveyState": {
